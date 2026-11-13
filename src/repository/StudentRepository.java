@@ -1,10 +1,10 @@
 package repository;
 
-import java.util.ArrayList;
+import java.io.Serializable;
 
 import model.Student;
 
-public class StudentRepository extends Repository<Student> {
+public class StudentRepository extends Repository<Student> implements Serializable{
 
     // ==== Methods ====
 
