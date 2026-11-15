@@ -14,7 +14,7 @@ import repository.StudentRepository;
 public class StudentDataManager {
 
     // Save student into file
-    public void saveStudents(StudentRepository students) {
+    public void saveStudents(StudentRepository students) throws IOException {
 
         try (FileOutputStream fileOut = new FileOutputStream("students.dat");
             ObjectOutputStream out = new ObjectOutputStream(fileOut)) {

@@ -1,17 +1,15 @@
 package repository;
 
-import java.io.Serializable;
-
 import model.Student;
 
-public class StudentRepository extends Repository<Student> implements Serializable{
+public class StudentRepository extends Repository<Student> {
 
     // ==== Methods ====
 
     // Add student
     @Override
 
-    public void add(Student newStudent) {
+    public synchronized void add(Student newStudent) {
         for(Student existingStudent : items) {
             if(newStudent.getId().equals(existingStudent.getId())) {
                 throw new IllegalArgumentException("ID exists!");
@@ -22,7 +20,7 @@ public class StudentRepository extends Repository<Student> implements Serializab
     }
 
     // Search student
-    public Student searchStudent(String id) {
+    public synchronized Student searchStudent(String id) {
         for(Student existingStudent : items) {
 
             if(id.equals(existingStudent.getId())) {
@@ -34,7 +32,7 @@ public class StudentRepository extends Repository<Student> implements Serializab
     }
 
     // Delete student
-    public boolean deleteStudent(String id) {
+    public synchronized boolean deleteStudent(String id) {
         Student student = searchStudent(id);
 
         if (student == null) {

@@ -7,6 +7,7 @@ import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.ArrayList;
 
+import data.StudentDataManager;
 import model.Student;
 import repository.StudentRepository;
 
@@ -15,11 +16,13 @@ public class ClientHandler implements Runnable{
     // Varriables
     private final Socket clientSocket;
     private final StudentRepository studentRepository;
+    private final StudentDataManager studentsData;
 
     // Constructor
-    public ClientHandler(Socket clientSocket, StudentRepository studentRepository) {
+    public ClientHandler(Socket clientSocket, StudentRepository studentRepository, StudentDataManager studentsData) {
         this.clientSocket = clientSocket;
         this.studentRepository = studentRepository;
+        this.studentsData = studentsData;
     }
 
     // run Method
@@ -27,7 +30,8 @@ public class ClientHandler implements Runnable{
     public void run() {
 
         // Client communication
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+        try (Socket socket = clientSocket;
+            BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
             PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
                 
                 String request;
@@ -38,6 +42,7 @@ public class ClientHandler implements Runnable{
                         
                         String[] parts = request.split("\\|");
                         
+                        // ADD request
                         if (parts[0].equals("ADD")) {
 
                             if(parts.length != 5) {
@@ -56,10 +61,13 @@ public class ClientHandler implements Runnable{
                             }
 
                             Student student = new Student(name, id, major, gpa);
-                            studentRepository.add(student);                        
+                            studentRepository.add(student);    
+                            
+                            studentsData.saveStudents(studentRepository);
 
                             out.println("Student successfully added!");
 
+                        // SEARCH request
                         } else if(parts[0].equals("SEARCH")) {
 
                             if (parts.length != 2) {
@@ -76,6 +84,7 @@ public class ClientHandler implements Runnable{
                                 continue;
                             }
                             out.println("Student found!\n" + result);
+                        // DELETE request
 
                         } else if(parts[0].equals("DELETE")) {
 
@@ -92,8 +101,12 @@ public class ClientHandler implements Runnable{
                                 out.println("Student not found!");
                                 continue;
                             }
+
+                            studentsData.saveStudents(studentRepository);
+
                             out.println("Student removed!");
 
+                        // VIEW request
                         } else if(parts[0].equals("VIEW")) {
 
                             if (parts.length != 1) {
@@ -108,11 +121,15 @@ public class ClientHandler implements Runnable{
                                 continue;
                             }
                             out.println(studentRecords);
+
+                        // Unknown request
                         } else {
                             out.println("Unknown operation: " + parts[0]);
                         }
                     } catch (IllegalArgumentException e) {
                         out.println("Error: "+ e.getMessage());
+                    } catch(IOException e){
+                        out.println("Error saving student records. "+ e.getMessage() );
                     }
                 }         
         } catch (IOException e) {
