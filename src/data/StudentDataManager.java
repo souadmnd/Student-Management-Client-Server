@@ -1,6 +1,5 @@
 package data;
 
-import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -10,7 +9,6 @@ import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 
 import model.Student;
-import repository.Repository;
 import repository.StudentRepository;
 
 public class StudentDataManager {
@@ -34,9 +32,9 @@ public class StudentDataManager {
         try (FileInputStream fileIn = new FileInputStream("students.dat");
             ObjectInputStream in = new ObjectInputStream(fileIn)) {
             
-            ArrayList<Student> students = (ArrayList<Student>)in.readObject();
-            
-            return students;
+                ArrayList<Student> students = (ArrayList<Student>)in.readObject();
+                
+                return students;
 
         } catch(FileNotFoundException e){
             return new ArrayList<>();

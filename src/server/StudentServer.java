@@ -27,10 +27,4 @@ public class StudentServer {
             System.out.println(e.getMessage());
         }
     }
-
-    // Main method
-    public static void main(String[] args) {
-        StudentServer server = new StudentServer();
-        server.startServer();
-    }
 }

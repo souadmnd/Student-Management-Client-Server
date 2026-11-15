@@ -13,7 +13,7 @@ public class Repository <T> {
     }
 
     // Display all items
-    public ArrayList<T> getAll() {
+    public synchronized ArrayList<T> getAll() {
         return new ArrayList<>(items);
     }
 
