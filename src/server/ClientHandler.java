@@ -83,7 +83,8 @@ public class ClientHandler implements Runnable{
                                 out.println("Student not found!");
                                 continue;
                             }
-                            out.println("Student found!\n" + result);
+                            out.println("Student found! " + result);
+                            
                         // DELETE request
 
                         } else if(parts[0].equals("DELETE")) {

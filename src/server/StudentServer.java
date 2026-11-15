@@ -35,5 +35,11 @@ public class StudentServer {
         } catch (IOException e) {
             System.out.println(e.getMessage());
         }
+
+        
     }
+    public static void main(String[] args) {
+            StudentServer server = new StudentServer();
+            server.startServer();
+        }
 }
