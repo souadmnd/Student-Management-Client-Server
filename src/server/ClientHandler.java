@@ -32,7 +32,7 @@ public class ClientHandler implements Runnable{
         // Client communication
         try (Socket socket = clientSocket;
             BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-            PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+            PrintWriter out = new PrintWriter(socket.getOutputStream(), true)) {
                 
                 String request;
 
@@ -47,6 +47,7 @@ public class ClientHandler implements Runnable{
 
                             if(parts.length != 5) {
                                 out.println("Invalid ADD request!");
+                                out.println("END");
                                 continue;
                             }
 
@@ -57,6 +58,7 @@ public class ClientHandler implements Runnable{
                         
                             if (!Double.isFinite(gpa)) {
                                 out.println("Please enter a valid GPA!");
+                                out.println("END");
                                 continue;
                             }
 
@@ -66,12 +68,14 @@ public class ClientHandler implements Runnable{
                             studentsData.saveStudents(studentRepository);
 
                             out.println("Student successfully added!");
+                            out.println("END");
 
                         // SEARCH request
                         } else if(parts[0].equals("SEARCH")) {
 
                             if (parts.length != 2) {
                                 out.println("Invalid SEARCH request!");
+                                out.println("END");
                                 continue;
                             }
 
@@ -81,16 +85,23 @@ public class ClientHandler implements Runnable{
 
                             if (result == null) {
                                 out.println("Student not found!");
-                                continue;
+                                out.println("END");
+
+                            } else {
+                                out.println("Student found! ");
+                                out.println(result);
+                                out.println("END");
                             }
-                            out.println("Student found! " + result);
-                            
+
+                            out.println("END");
+
                         // DELETE request
 
                         } else if(parts[0].equals("DELETE")) {
 
                             if (parts.length != 2) {
                                 out.println("Invalid DELETE request!");
+                                out.println("END");
                                 continue;
                             }
 
@@ -100,6 +111,7 @@ public class ClientHandler implements Runnable{
 
                             if (!result ) {
                                 out.println("Student not found!");
+                                out.println("END");
                                 continue;
                             }
 
@@ -112,6 +124,7 @@ public class ClientHandler implements Runnable{
 
                             if (parts.length != 1) {
                                 out.println("Invalid VIEW request!");
+                                out.println("END");
                                 continue;
                             }
                             
@@ -119,18 +132,28 @@ public class ClientHandler implements Runnable{
 
                             if(studentRecords.isEmpty()) {
                                 out.println("No student records found.");
-                                continue;
+
+                            } else {
+                                for (Student student : studentRecords) {
+                                    out.println(student);
+                                }
+
                             }
-                            out.println(studentRecords);
+                            out.println("END");
 
                         // Unknown request
                         } else {
                             out.println("Unknown operation: " + parts[0]);
+                            out.println("END");   
+
                         }
                     } catch (IllegalArgumentException e) {
                         out.println("Error: "+ e.getMessage());
+                        out.println("END");
+                        
                     } catch(IOException e){
                         out.println("Error saving student records. "+ e.getMessage() );
+                        out.println("END");
                     }
                 }         
         } catch (IOException e) {

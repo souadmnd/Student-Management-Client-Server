@@ -71,14 +71,17 @@ public class StudentClient {
                 
                 // receive the response
 
-                String response = br.readLine();
-                if(response == null){
-                    System.out.println("server disconnected!");   
-                    break;
-                }
+                    String response = br.readLine();
 
-                System.out.println(response);
+                    
+                    while (response != null && !response.equals("END")  ) {
+                        System.out.println(response);
+                        response = br.readLine();
+                    }
 
+                    if( response == null){
+                            System.out.println("Server disconnected!");
+                    }
                 }
 
         } catch (IOException e) {

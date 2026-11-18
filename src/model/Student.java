@@ -17,7 +17,7 @@ public class Student implements Serializable{
         this.name = name;
         this.id = id;
         this.major = major;
-        this.gpa = gpa;
+        setGpa(gpa);
     }
 
     //Encapsulation
