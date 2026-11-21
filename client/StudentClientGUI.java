@@ -6,16 +6,25 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.net.Socket;
+import java.util.ArrayList;
 
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
+
+import model.Student;
 
 /**
  * Provides the graphical user interface for the Student Management System.
@@ -118,7 +127,13 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         // Initialize student records table 
         String[] columns = { "Student ID", "First Name", "Last Name", "Major", "GPA"};
 
-        tableModel = new DefaultTableModel(columns, 0);
+        tableModel = new DefaultTableModel(columns, 0){
+
+            @Override
+            public boolean isCellEditable(int row, int column){
+                return false;
+            }
+        };
         studentTable = new JTable(tableModel);
         
         JScrollPane tableScrollPane = new JScrollPane(studentTable);
@@ -153,9 +168,94 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         
     }
 
-    
+    // Event-Handling methods
+    private void clearFields(){
+
+        idField.setText("");
+        firstNameField.setText("");
+        lastNameField.setText("");
+        majorField.setText("");
+        gpaField.setText("");
+    }
+
+    private void addStudent(){
+        // Check fields
+        if(idField.getText().trim().isEmpty() || 
+            firstNameField.getText().trim().isEmpty() ||
+            lastNameField.getText().trim().isEmpty() ||
+            majorField.getText().trim().isEmpty() ||
+            gpaField.getText().trim().isEmpty()) {
+
+                JOptionPane.showMessageDialog (
+                    this,
+                    "All field must be filled.", 
+                    "Error message", 
+                    JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+
+        // Retreive values
+        String studentId = idField.getText().trim();
+        String firstName = firstNameField.getText().trim();
+        String lastName = lastNameField.getText().trim();
+        String major = majorField.getText().trim();
+        String gpa = gpaField.getText().trim();
+
+        
+        try (Socket clientSocket = new Socket("localhost", 5000);
+            BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+            PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+
+            // Send request
+            String request = String.join("|", "ADD", firstName, lastName, studentId, major, gpa);
+        
+            out.println(request);
+
+            // Receive response
+            String response;
+            boolean isSuccessful = false;
+            
+            while((response = br.readLine()) != null && !response.equals("END")) {
+                      
+                JOptionPane.showMessageDialog (
+                    this,
+                    response, 
+                    "Information message", 
+                    JOptionPane.INFORMATION_MESSAGE
+                );
+                
+                if(response.equals("Student successfully added!")) {
+                    isSuccessful = true;
+                }
+            }
+                if(isSuccessful) {
+                    clearFields();
+                }
+
+        } catch(IOException ex) {
+            JOptionPane.showMessageDialog (
+                this,
+                "Connection failed: " + ex.getMessage(), 
+                "Error message", 
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+
     @Override
     public void actionPerformed(ActionEvent e) {
+
+        // Cear button
+        if (e.getSource() == clearButton) {
+            clearFields();
+        }
+        
+        // Add button
+        if (e.getSource() == addButton) {
+            addStudent();
+        }
     }
 
     // ==== Main method ====
