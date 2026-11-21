@@ -22,7 +22,7 @@ public class StudentServer {
             ArrayList<Student> savedStudents = studentsData.loadStudents();
 
             for (Student student : savedStudents) {
-                studentRepository.add(student);
+                studentRepository.addStudent(student);
             }
 
             while (true) {

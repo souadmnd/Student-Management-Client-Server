@@ -31,8 +31,11 @@ public class StudentClient {
                     switch (operation) {
 
                         case "ADD":
-                            System.out.println("Enter student name: ");
-                            String name = scanner.nextLine();
+                            System.out.println("Enter student first name: ");
+                            String firstName = scanner.nextLine();
+
+                            System.out.println("Enter student last name: ");
+                            String lastName = scanner.nextLine();
 
                             System.out.println("Enter student ID");
                             id = scanner.nextLine();
@@ -43,7 +46,7 @@ public class StudentClient {
                             System.out.println("Enter student GPA: ");
                             String gpa = scanner.nextLine();
 
-                            out.println(operation+"|"+name+"|"+id+"|"+major+"|"+gpa);
+                            out.println(operation + "|" + firstName + "|" + lastName + "|" + id+ "|" + major + "|" + gpa);
                             break;
 
                         case "SEARCH":

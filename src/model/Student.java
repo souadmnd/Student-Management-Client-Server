@@ -7,28 +7,39 @@ public class Student implements Serializable{
     private static final long serialVersionUID = 1L ;
 
     // Variables
-    private String name;
+    private String firstName;
+    private String lastName;
     private String id;
     private String major;
     private double gpa;
 
     //Constructor
-    public Student(String name, String id, String major, double gpa) {
-        this.name = name;
+    public Student(String firstName, String lastName, String id, String major, double gpa) {
+        this.firstName = firstName;
+        this.lastName = lastName;
         this.id = id;
         this.major = major;
         setGpa(gpa);
     }
 
     //Encapsulation
-    public String getName() {
-        return name;
+    public String getFirstName() {
+        return firstName;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public String getLastName() {
+        return lastName;
     }
 
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+    
+        
     public String getId() {
         return id;
     }
@@ -50,7 +61,7 @@ public class Student implements Serializable{
     }
 
     public void setGpa(double gpa) {
-        if(gpa < 0.0 || gpa > 4.0) {
+        if(!Double.isFinite(gpa) || gpa < 0.0 || gpa > 4.0) {
             throw new IllegalArgumentException("Enter a number between 0.0 and 4.0");
         }
 
@@ -60,6 +71,10 @@ public class Student implements Serializable{
     // toString method
     @Override
     public String toString() {
-        return "Student [Name: " + name + ", ID: " + id + ", Major: " + major + ", GPA: " + gpa + "]";
+        return "Student [First Name: " + firstName 
+                + ", Last Name: "+ lastName 
+                + ", ID: " + id 
+                + ", Major: " + major 
+                + ", GPA: " + gpa + "]";
     }
 }
