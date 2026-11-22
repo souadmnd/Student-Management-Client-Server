@@ -95,7 +95,6 @@ public class ClientHandler implements Runnable{
                             }
 
                         // DELETE request
-
                         } else if(parts[0].equals("DELETE")) {
 
                             if (parts.length != 2) {
@@ -119,6 +118,40 @@ public class ClientHandler implements Runnable{
                             out.println("Student removed!");
                             out.println("END");
 
+                        // UPDATE request
+                        } else if(parts[0].equals("UPDATE")) {
+
+                            if(parts.length != 6) {
+                                out.println("Invalid UPDATE request!");
+                                out.println("END");
+                                continue;
+                            }
+
+                            String id = parts[1];
+                            String firstName = parts[2];
+                            String lastName = parts[3];
+                            String major = parts[4];
+                            double gpa = Double.parseDouble(parts[5]);
+                        
+                            if (!Double.isFinite(gpa)) {
+                                out.println("Please enter a valid GPA!");
+                                out.println("END");
+                                continue;
+                            }
+
+                            boolean isUpdated = studentRepository.updateStudent(id, firstName, lastName, major, gpa);    
+
+                            if (!isUpdated) {
+                                out.println("Student not found!");
+                                out.println("END");
+                                continue;
+                            }
+
+                            studentsData.saveStudents(studentRepository);
+
+                            out.println("Student successfully updated!");
+                            out.println("END");
+
                         // VIEW request
                         } else if(parts[0].equals("VIEW")) {
 
@@ -137,7 +170,6 @@ public class ClientHandler implements Runnable{
                                 for (Student student : studentRecords) {
                                     out.println(String.join("|", student.getId(), student.getFirstName(), student.getLastName(), student.getMajor(), String.valueOf(student.getGpa())));
                                 }
-
                             }
                             out.println("END");
 
@@ -147,6 +179,10 @@ public class ClientHandler implements Runnable{
                             out.println("END");   
 
                         }
+                    } catch (NumberFormatException e){
+                        out.println("Please enter a valid GPA! "+ e.getMessage());
+                        out.println("END");
+
                     } catch (IllegalArgumentException e) {
                         out.println("Error: "+ e.getMessage());
                         out.println("END");

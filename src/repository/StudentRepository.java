@@ -9,14 +9,14 @@ public class StudentRepository extends Repository<Student> {
     // Add student
     @Override
 
-    public synchronized void add(Student newStudent) {
+    public synchronized void addStudent(Student newStudent) {
         for(Student existingStudent : items) {
             if(newStudent.getId().equals(existingStudent.getId())) {
                 throw new IllegalArgumentException("ID exists!");
             }
         }
 
-        super.add(newStudent);
+        super.addStudent(newStudent);
     }
 
     // Search student
@@ -40,5 +40,23 @@ public class StudentRepository extends Repository<Student> {
         }
 
         return items.remove(student);
+    }
+
+    // Update student
+    public synchronized boolean updateStudent(String id, String newFirstName, String newLastName, String newMajor, double newGpa) {
+
+        for(Student existingStudent : items) {
+
+            if (id.equals(existingStudent.getId())) {
+
+                existingStudent.setGpa(newGpa);
+                existingStudent.setFirstName(newFirstName);
+                existingStudent.setLastName(newLastName);
+                existingStudent.setMajor(newMajor);
+
+                return true;
+            }
+        }
+        return false;
     }
 }

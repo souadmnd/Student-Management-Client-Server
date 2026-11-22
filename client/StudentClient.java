@@ -18,7 +18,7 @@ public class StudentClient {
                 // send the request
                 while (true) {
 
-                    System.out.println("Enter an operation: (ADD), (SEARCH), (DELETE), (VIEW) or (exit)");
+                    System.out.println("Enter an operation: (ADD), (SEARCH), (DELETE), (VIEW), (UPDATE) or (exit)");
                     String operation = scanner.nextLine();
 
                     if(operation.equalsIgnoreCase("exit")){
@@ -26,25 +26,30 @@ public class StudentClient {
                     }
 
                     String id;
+                    String firstName;
+                    String lastName;
+                    String major;
+                    String gpa;
+
                     operation = operation.toUpperCase();
 
                     switch (operation) {
 
                         case "ADD":
                             System.out.println("Enter student first name: ");
-                            String firstName = scanner.nextLine();
+                            firstName = scanner.nextLine();
 
                             System.out.println("Enter student last name: ");
-                            String lastName = scanner.nextLine();
+                            lastName = scanner.nextLine();
 
                             System.out.println("Enter student ID");
                             id = scanner.nextLine();
 
                             System.out.println("Enter student major: ");
-                            String major = scanner.nextLine();
+                            major = scanner.nextLine();
 
                             System.out.println("Enter student GPA: ");
-                            String gpa = scanner.nextLine();
+                            gpa = scanner.nextLine();
 
                             out.println(operation + "|" + firstName + "|" + lastName + "|" + id+ "|" + major + "|" + gpa);
                             break;
@@ -53,18 +58,37 @@ public class StudentClient {
                             System.out.println("Enter student ID");
                             id = scanner.nextLine();
 
-                            out.println(operation+ "|"+ id);
+                            out.println(operation + "|"+ id);
                             break;
 
                         case "DELETE":
                             System.out.println("Enter student ID");
                             id = scanner.nextLine();
 
-                            out.println(operation+ "|"+ id);
+                            out.println(operation + "|"+ id);
                             break;
 
                         case "VIEW":
                             out.println(operation);
+                            break;
+
+                        case "UPDATE":
+                            System.out.println("Enter student ID");
+                            id = scanner.nextLine();
+
+                            System.out.println("Enter student first name: ");
+                            firstName = scanner.nextLine();
+
+                            System.out.println("Enter student last name: ");
+                            lastName = scanner.nextLine();
+
+                            System.out.println("Enter student major: ");
+                            major = scanner.nextLine();
+
+                            System.out.println("Enter student GPA: ");
+                            gpa = scanner.nextLine();
+
+                            out.println(operation + "|" + id + "|" + firstName + "|" + lastName + "|" + major + "|" + gpa);
                             break;
 
                         default:

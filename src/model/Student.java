@@ -71,10 +71,10 @@ public class Student implements Serializable{
     // toString method
     @Override
     public String toString() {
-        return "Student [First Name: " + firstName 
-                + ", Last Name: "+ lastName 
-                + ", ID: " + id 
-                + ", Major: " + major 
-                + ", GPA: " + gpa + "]";
+        return "First Name: " + firstName 
+            + ", Last Name: "+ lastName 
+            + ", ID: " + id 
+            + ", Major: " + major 
+            + ", GPA: " + gpa + "]";
     }
 }
