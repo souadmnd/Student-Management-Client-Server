@@ -45,16 +45,17 @@ public class ClientHandler implements Runnable{
                         // ADD request
                         if (parts[0].equals("ADD")) {
 
-                            if(parts.length != 5) {
+                            if(parts.length != 6) {
                                 out.println("Invalid ADD request!");
                                 out.println("END");
                                 continue;
                             }
 
-                            String name = parts[1];
-                            String id = parts[2];
-                            String major = parts[3];
-                            double gpa = Double.parseDouble(parts[4]);
+                            String firstName = parts[1];
+                            String lastName = parts[2];
+                            String id = parts[3];
+                            String major = parts[4];
+                            double gpa = Double.parseDouble(parts[5]);
                         
                             if (!Double.isFinite(gpa)) {
                                 out.println("Please enter a valid GPA!");
@@ -62,8 +63,8 @@ public class ClientHandler implements Runnable{
                                 continue;
                             }
 
-                            Student student = new Student(name, id, major, gpa);
-                            studentRepository.add(student);    
+                            Student student = new Student(firstName, lastName, id, major, gpa);
+                            studentRepository.addStudent(student);    
                             
                             studentsData.saveStudents(studentRepository);
 
@@ -88,12 +89,10 @@ public class ClientHandler implements Runnable{
                                 out.println("END");
 
                             } else {
-                                out.println("Student found! ");
-                                out.println(result);
+                
+                                out.println(String.join("|", result.getId(), result.getFirstName(), result.getLastName(), result.getMajor(), String.valueOf(result.getGpa())));
                                 out.println("END");
                             }
-
-                            out.println("END");
 
                         // DELETE request
 

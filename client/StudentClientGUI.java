@@ -9,6 +9,7 @@ import java.awt.event.ActionListener;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.ArrayList;
@@ -243,6 +244,58 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         }
     }
 
+    private void searchStudent() {
+        if(idField.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog (
+                    this,
+                    "Enter a valid ID", 
+                    "Error message", 
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+
+        try (Socket clientSocket = new Socket("localhost", 5000);
+            BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+            PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+
+            // Send request
+            String studentId = idField.getText().trim();
+            
+            out.println("SEARCH" + "|" + studentId);
+                    
+            // Receive response
+            String response;
+            tableModel.setRowCount(0);
+
+            while ((response = br.readLine())!= null && !response.equals("END")) {
+                
+                if (response.equals("Student not found!")) {
+
+                    JOptionPane.showMessageDialog (
+                    this,
+                    response, 
+                    "Error", 
+                    JOptionPane.ERROR_MESSAGE
+                    );
+                    
+                } else if (response.contains("|")) {
+
+                    String[] parts = response.split("\\|");
+                    tableModel.addRow(parts);
+                }
+            }
+
+        } catch(IOException ex) {
+            JOptionPane.showMessageDialog (
+                this,
+                "Connection failed: " + ex.getMessage(), 
+                "Error message", 
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
 
     @Override
     public void actionPerformed(ActionEvent e) {
@@ -256,6 +309,14 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         if (e.getSource() == addButton) {
             addStudent();
         }
+
+        // Search button
+        if (e.getSource() == searchButton) {
+            searchStudent();
+        }
+
+        
+        
     }
 
     // ==== Main method ====
