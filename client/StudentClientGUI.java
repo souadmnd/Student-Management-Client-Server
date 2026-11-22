@@ -24,6 +24,7 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableModel;
 
 import model.Student;
 
@@ -397,6 +398,77 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         }
     }
 
+    private void updateStudent() {
+        if(idField.getText().trim().isEmpty() || 
+            firstNameField.getText().trim().isEmpty() ||
+            lastNameField.getText().trim().isEmpty() ||
+            majorField.getText().trim().isEmpty() ||
+            gpaField.getText().trim().isEmpty()) {
+
+                JOptionPane.showMessageDialog (
+                    this,
+                    "All field must be filled.", 
+                    "Error message", 
+                    JOptionPane.ERROR_MESSAGE
+                );
+
+            return;
+        }
+
+        try (Socket clientSocket = new Socket("localhost", 5000);
+            BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+            PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+                
+            // Send request
+            String request = String.join("|", idField.getText().trim(), firstNameField.getText().trim(), lastNameField.getText().trim(), majorField.getText().trim(), gpaField.getText().trim());
+            out.println("UPDATE" + "|" + request);
+
+            // Receive response
+            String response;
+            boolean isUpdated = false;
+
+            while((response = br.readLine()) != null && !response.equals("END")) {
+                    
+                if (response.equals("Student not found!")) {
+                    JOptionPane.showMessageDialog (
+                        this,
+                        "Student not found!", 
+                        "Error message", 
+                        JOptionPane.ERROR_MESSAGE
+                    );
+
+                } else if (response.equals("Student successfully updated!")) {
+                    isUpdated = true;
+                } else {
+                    JOptionPane.showMessageDialog(
+                        this,
+                        response,
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE
+                    );
+                }
+            }
+            if(isUpdated) {
+                JOptionPane.showMessageDialog (
+                    this,
+                    "Student successfully updated!", 
+                    "Information message", 
+                    JOptionPane.INFORMATION_MESSAGE
+                );
+                viewStudents();
+                clearFields(); 
+            }
+
+        } catch(IOException ex) {
+            JOptionPane.showMessageDialog (
+                this,
+                "Connection failed: " + ex.getMessage(), 
+                "Error message", 
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
 
     @Override
     public void actionPerformed(ActionEvent e) {
@@ -424,6 +496,11 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         // Delete button 
         if (e.getSource() == deleteButton) {
             deleteStudent();
+        }
+
+        // Update button
+        if (e.getSource() == updateButton) {
+            updateStudent();
         }
         
     }
