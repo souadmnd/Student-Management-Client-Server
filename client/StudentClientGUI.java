@@ -278,7 +278,7 @@ public class StudentClientGUI extends JFrame implements ActionListener {
                     "Error", 
                     JOptionPane.ERROR_MESSAGE
                     );
-                    
+
                 } else if (response.contains("|")) {
 
                     String[] parts = response.split("\\|");
@@ -286,6 +286,45 @@ public class StudentClientGUI extends JFrame implements ActionListener {
                 }
             }
 
+        } catch(IOException ex) {
+            JOptionPane.showMessageDialog (
+                this,
+                "Connection failed: " + ex.getMessage(), 
+                "Error message", 
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void viewStudents() {
+        try (Socket clientSocket = new Socket("localhost", 5000);
+            BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+            PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+
+            // Send request
+            out.println("VIEW");
+
+            // Receive response
+            String response;
+            tableModel.setRowCount(0);
+            
+            while ((response = br.readLine())!= null && !response.equals("END")) {
+                    
+                if (response.equals("No student records found.")) {
+
+                    JOptionPane.showMessageDialog (
+                    this,
+                    response, 
+                    "Information message", 
+                    JOptionPane.INFORMATION_MESSAGE
+                    );
+
+                } else if (response.contains("|")) {
+
+                    String[] parts = response.split("\\|");
+                    tableModel.addRow(parts);
+                }
+            }
         } catch(IOException ex) {
             JOptionPane.showMessageDialog (
                 this,
@@ -315,6 +354,10 @@ public class StudentClientGUI extends JFrame implements ActionListener {
             searchStudent();
         }
 
+        // View button
+        if (e.getSource() == viewButton) {
+            viewStudents();
+        }
         
         
     }

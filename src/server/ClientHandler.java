@@ -134,7 +134,7 @@ public class ClientHandler implements Runnable{
 
                             } else {
                                 for (Student student : studentRecords) {
-                                    out.println(student);
+                                    out.println(String.join("|", student.getId(), student.getFirstName(), student.getLastName(), student.getMajor(), String.valueOf(student.getGpa())));
                                 }
 
                             }
