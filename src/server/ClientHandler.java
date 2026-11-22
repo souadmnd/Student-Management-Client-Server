@@ -117,6 +117,7 @@ public class ClientHandler implements Runnable{
                             studentsData.saveStudents(studentRepository);
 
                             out.println("Student removed!");
+                            out.println("END");
 
                         // VIEW request
                         } else if(parts[0].equals("VIEW")) {

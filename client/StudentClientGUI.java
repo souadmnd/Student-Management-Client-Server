@@ -230,9 +230,10 @@ public class StudentClientGUI extends JFrame implements ActionListener {
                     isSuccessful = true;
                 }
             }
-                if(isSuccessful) {
-                    clearFields();
-                }
+
+            if(isSuccessful) {
+                clearFields();
+            }
 
         } catch(IOException ex) {
             JOptionPane.showMessageDialog (
@@ -335,6 +336,67 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         }
     }
 
+    private void deleteStudent() {
+        if(idField.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog (
+                    this,
+                    "Enter a valid ID", 
+                    "Error message", 
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+
+        try (Socket clientSocket = new Socket("localhost", 5000);
+            BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+            PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+                
+            // Send request
+                String request = idField.getText().trim();
+                out.println("DELETE" + "|" + request);
+
+            // Receive response
+                String response;
+                boolean isDeleted = false;
+
+                while((response = br.readLine()) != null && !response.equals("END")) {
+
+                    if(response.equals("Student not found!")) {
+
+                        JOptionPane.showMessageDialog (
+                        this,
+                        response, 
+                        "Error", 
+                        JOptionPane.ERROR_MESSAGE
+                        );
+
+                    } else if (response.equals("Student removed!")) {
+                        isDeleted = true;
+                    }
+                }
+
+                if (isDeleted) {
+                    JOptionPane.showMessageDialog (
+                        this,
+                        "Student removed!", 
+                        "Information message", 
+                        JOptionPane.INFORMATION_MESSAGE
+                    );
+
+                    viewStudents();
+                    clearFields();
+                }
+
+        } catch(IOException ex) {
+            JOptionPane.showMessageDialog (
+                this,
+                "Connection failed: " + ex.getMessage(), 
+                "Error message", 
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
 
     @Override
     public void actionPerformed(ActionEvent e) {
@@ -358,7 +420,11 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         if (e.getSource() == viewButton) {
             viewStudents();
         }
-        
+
+        // Delete button 
+        if (e.getSource() == deleteButton) {
+            deleteStudent();
+        }
         
     }
 
