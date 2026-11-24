@@ -7,7 +7,7 @@ public class Repository <T> {
     protected ArrayList<T> items = new ArrayList<>(); 
 
     // Add item
-    public void add(T newItem) {
+    public void addStudent(T newItem) {
 
         items.add(newItem);
     }
