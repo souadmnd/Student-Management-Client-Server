@@ -423,7 +423,7 @@ public class StudentClientGUI extends JFrame implements ActionListener {
             return;
         }
 
-        SwingWorker<String, Void> worker = new SwingWorker<String,Void>() {
+        SwingWorker<String, Void> worker = new SwingWorker<String, Void>() {
 
             @Override
             protected String doInBackground() throws Exception {
@@ -450,16 +450,16 @@ public class StudentClientGUI extends JFrame implements ActionListener {
             protected void done() {
                 try {
                     String response = get();
-    
+
                     if (response.equals("Student not found!")) {
-    
+
                         JOptionPane.showMessageDialog(
                                 StudentClientGUI.this,
                                 response,
                                 "Error",
                                 JOptionPane.ERROR_MESSAGE);
-                    } else if(response.equals("Student removed!")) {
-                            
+                    } else if (response.equals("Student removed!")) {
+
                         JOptionPane.showMessageDialog(
                                 StudentClientGUI.this,
                                 response,
@@ -472,13 +472,13 @@ public class StudentClientGUI extends JFrame implements ActionListener {
 
                 } catch (InterruptedException ex) {
                     Thread.currentThread().interrupt();
-    
+
                     JOptionPane.showMessageDialog(
                             StudentClientGUI.this,
                             "View operation interrupted.",
                             "Error",
                             JOptionPane.ERROR_MESSAGE);
-    
+
                 } catch (ExecutionException ex) {
                     JOptionPane.showMessageDialog(
                             StudentClientGUI.this,
@@ -492,70 +492,96 @@ public class StudentClientGUI extends JFrame implements ActionListener {
     }
 
     private void updateStudent() {
-        if (idField.getText().trim().isEmpty() ||
-                firstNameField.getText().trim().isEmpty() ||
-                lastNameField.getText().trim().isEmpty() ||
-                majorField.getText().trim().isEmpty() ||
-                gpaField.getText().trim().isEmpty()) {
+        String studentId = idField.getText().trim();
+        String firstName = firstNameField.getText().trim();
+        String lastName = lastNameField.getText().trim();
+        String major = majorField.getText().trim();
+        String gpa = gpaField.getText().trim();
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "All field must be filled.",
-                    "Error message",
-                    JOptionPane.ERROR_MESSAGE);
-
+        if (studentId.isEmpty() ||
+                firstName.isEmpty() ||
+                lastName.isEmpty() ||
+                major.isEmpty() ||
+                gpa.isEmpty()) {
+                    
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "All field must be filled.",
+                            "Error message",
+                            JOptionPane.ERROR_MESSAGE);
+        
             return;
         }
 
-        try (Socket clientSocket = new Socket("localhost", 5000);
-                BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-                PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+        SwingWorker<String, Void> worker = new SwingWorker<String,Void>() {
+            
+            @Override
+            protected String doInBackground() throws Exception {
+                String response = null;
+                String line;
 
-            // Send request
-            String request = String.join("|", idField.getText().trim(), firstNameField.getText().trim(),
-                    lastNameField.getText().trim(), majorField.getText().trim(), gpaField.getText().trim());
-            out.println("UPDATE" + "|" + request);
+                try (Socket clientSocket = new Socket("localhost", 5000);
+                        BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+                        PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+                    
+                    // Send request
+                    String request = String.join("|", studentId, firstName, lastName, major, gpa);
+                    out.println("UPDATE" + "|" + request);
 
-            // Receive response
-            String response;
-            boolean isUpdated = false;
+                    // Receive response
+                    while ((line = br.readLine()) != null && !line.equals("END")) {
+                        response = line;
+                    }
+                }
+                return response;
+            } 
+            
+            @Override
+            protected void done() {
+                try {
+                    String response = get();
 
-            while ((response = br.readLine()) != null && !response.equals("END")) {
+                    if ("Student not found!".equals(response)) {
+                        JOptionPane.showMessageDialog(
+                                StudentClientGUI.this,
+                                "Student not found!",
+                                "Error message",
+                                JOptionPane.ERROR_MESSAGE);
+            
+                    } else if ("Student successfully updated!".equals(response)) {
+                        JOptionPane.showMessageDialog(
+                                StudentClientGUI.this,
+                                "Student successfully updated!",
+                                "Information message",
+                                JOptionPane.INFORMATION_MESSAGE);
+                        viewStudents();
+                        clearFields();
+                    } else {
+                        JOptionPane.showMessageDialog(
+                                StudentClientGUI.this,
+                                response,
+                                "Error",
+                                JOptionPane.ERROR_MESSAGE);
+                    }
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
 
-                if (response.equals("Student not found!")) {
                     JOptionPane.showMessageDialog(
-                            this,
-                            "Student not found!",
-                            "Error message",
-                            JOptionPane.ERROR_MESSAGE);
-
-                } else if (response.equals("Student successfully updated!")) {
-                    isUpdated = true;
-                } else {
-                    JOptionPane.showMessageDialog(
-                            this,
-                            response,
+                            StudentClientGUI.this,
+                            "Update operation interrupted.",
                             "Error",
                             JOptionPane.ERROR_MESSAGE);
-                }
-            }
-            if (isUpdated) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Student successfully updated!",
-                        "Information message",
-                        JOptionPane.INFORMATION_MESSAGE);
-                viewStudents();
-                clearFields();
-            }
 
-        } catch (IOException ex) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Connection failed: " + ex.getMessage(),
-                    "Error message",
-                    JOptionPane.ERROR_MESSAGE);
-        }
+                } catch (ExecutionException ex) {
+                    JOptionPane.showMessageDialog(
+                            StudentClientGUI.this,
+                            "Connection failed: " + ex.getCause().getMessage(),
+                            "Error message",
+                            JOptionPane.ERROR_MESSAGE);
+                }
+            }    
+        };
+        worker.execute();
     }
 
     @Override
