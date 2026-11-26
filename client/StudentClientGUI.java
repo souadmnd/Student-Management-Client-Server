@@ -435,8 +435,8 @@ public class StudentClientGUI extends JFrame implements ActionListener {
                         PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
 
                     // Send request
-                    String request = idField.getText().trim();
-                    out.println("DELETE" + "|" + request);
+                    String studentId = idField.getText().trim();
+                    out.println("DELETE" + "|" + studentId);
 
                     // Receive response
                     while ((line = br.readLine()) != null && !line.equals("END")) {
