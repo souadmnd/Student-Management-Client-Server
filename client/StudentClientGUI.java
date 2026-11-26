@@ -9,7 +9,6 @@ import java.awt.event.ActionListener;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.ArrayList;
@@ -23,10 +22,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableModel;
-
-import model.Student;
 
 /**
  * Provides the graphical user interface for the Student Management System.
@@ -72,7 +69,7 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         // Configure main window
         this.setTitle("Student Management System");
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        this.setLayout(new BorderLayout());        
+        this.setLayout(new BorderLayout());
 
         // Initialize panels
         headerPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
@@ -82,17 +79,17 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
 
         // Add panels to the main window
-        
+
         this.add(headerPanel, BorderLayout.NORTH);
         this.add(studentFormPanel, BorderLayout.WEST);
         this.add(recordsPanel, BorderLayout.CENTER);
         this.add(buttonPanel, BorderLayout.SOUTH);
-        
+
         // Configure application header
         titleLabel = new JLabel("Student Management System");
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
         headerPanel.add(titleLabel);
-        
+
         // Initialize student form
         JLabel firstNameLabel = new JLabel("First Name");
         firstNameField = new JTextField(15);
@@ -108,7 +105,7 @@ public class StudentClientGUI extends JFrame implements ActionListener {
 
         JLabel gpaLabel = new JLabel("GPA");
         gpaField = new JTextField(15);
-        
+
         formContainer.add(firstNameLabel);
         formContainer.add(firstNameField);
 
@@ -126,22 +123,22 @@ public class StudentClientGUI extends JFrame implements ActionListener {
 
         studentFormPanel.add(formContainer);
 
-        // Initialize student records table 
-        String[] columns = { "Student ID", "First Name", "Last Name", "Major", "GPA"};
+        // Initialize student records table
+        String[] columns = { "Student ID", "First Name", "Last Name", "Major", "GPA" };
 
-        tableModel = new DefaultTableModel(columns, 0){
+        tableModel = new DefaultTableModel(columns, 0) {
 
             @Override
-            public boolean isCellEditable(int row, int column){
+            public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
         studentTable = new JTable(tableModel);
-        
+
         JScrollPane tableScrollPane = new JScrollPane(studentTable);
         recordsPanel.add(tableScrollPane, BorderLayout.CENTER);
 
-        // Initialize action buttons 
+        // Initialize action buttons
         addButton = new JButton("Add Student");
         searchButton = new JButton("Search");
         updateButton = new JButton("Update");
@@ -162,16 +159,16 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         searchButton.addActionListener(this);
         viewButton.addActionListener(this);
         clearButton.addActionListener(this);
-        
+
         // Display window
         this.setSize(700, 500);
         this.setLocationRelativeTo(null);
         this.setVisible(true);
-        
+
     }
 
     // Event-Handling methods
-    private void clearFields(){
+    private void clearFields() {
 
         idField.setText("");
         firstNameField.setText("");
@@ -180,22 +177,21 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         gpaField.setText("");
     }
 
-    private void addStudent(){
+    private void addStudent() {
         // Check fields
-        if(idField.getText().trim().isEmpty() || 
-            firstNameField.getText().trim().isEmpty() ||
-            lastNameField.getText().trim().isEmpty() ||
-            majorField.getText().trim().isEmpty() ||
-            gpaField.getText().trim().isEmpty()) {
+        if (idField.getText().trim().isEmpty() ||
+                firstNameField.getText().trim().isEmpty() ||
+                lastNameField.getText().trim().isEmpty() ||
+                majorField.getText().trim().isEmpty() ||
+                gpaField.getText().trim().isEmpty()) {
 
-                JOptionPane.showMessageDialog (
+            JOptionPane.showMessageDialog(
                     this,
-                    "All field must be filled.", 
-                    "Error message", 
-                    JOptionPane.ERROR_MESSAGE
-                );
-                return;
-            }
+                    "All field must be filled.",
+                    "Error message",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
 
         // Retreive values
         String studentId = idField.getText().trim();
@@ -204,82 +200,77 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         String major = majorField.getText().trim();
         String gpa = gpaField.getText().trim();
 
-        
         try (Socket clientSocket = new Socket("localhost", 5000);
-            BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-            PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+                BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+                PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
 
             // Send request
             String request = String.join("|", "ADD", firstName, lastName, studentId, major, gpa);
-        
+
             out.println(request);
 
             // Receive response
             String response;
             boolean isSuccessful = false;
-            
-            while((response = br.readLine()) != null && !response.equals("END")) {
-                      
-                JOptionPane.showMessageDialog (
-                    this,
-                    response, 
-                    "Information message", 
-                    JOptionPane.INFORMATION_MESSAGE
-                );
-                
-                if(response.equals("Student successfully added!")) {
+
+            while ((response = br.readLine()) != null && !response.equals("END")) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        response,
+                        "Information message",
+                        JOptionPane.INFORMATION_MESSAGE);
+
+                if (response.equals("Student successfully added!")) {
                     isSuccessful = true;
                 }
             }
 
-            if(isSuccessful) {
+            if (isSuccessful) {
                 clearFields();
             }
 
-        } catch(IOException ex) {
-            JOptionPane.showMessageDialog (
-                this,
-                "Connection failed: " + ex.getMessage(), 
-                "Error message", 
-                JOptionPane.ERROR_MESSAGE
-            );
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Connection failed: " + ex.getMessage(),
+                    "Error message",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void searchStudent() {
-        if(idField.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog (
+        if (idField.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(
                     this,
-                    "Enter a valid ID", 
-                    "Error message", 
-                    JOptionPane.ERROR_MESSAGE
-            );
+                    "Enter a valid ID",
+                    "Error message",
+                    JOptionPane.ERROR_MESSAGE);
             return;
         }
 
         try (Socket clientSocket = new Socket("localhost", 5000);
-            BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-            PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+                BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+                PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
 
             // Send request
             String studentId = idField.getText().trim();
-            
+
             out.println("SEARCH" + "|" + studentId);
-                    
+
             // Receive response
             String response;
             tableModel.setRowCount(0);
 
-            while ((response = br.readLine())!= null && !response.equals("END")) {
-                
+            while ((response = br.readLine()) != null && !response.equals("END")) {
+
                 if (response.equals("Student not found!")) {
 
-                    JOptionPane.showMessageDialog (
-                    this,
-                    response, 
-                    "Error", 
-                    JOptionPane.ERROR_MESSAGE
-                    );
+                    JOptionPane.showMessageDialog(
+                            this,
+                            response,
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE);
 
                 } else if (response.contains("|")) {
 
@@ -288,187 +279,229 @@ public class StudentClientGUI extends JFrame implements ActionListener {
                 }
             }
 
-        } catch(IOException ex) {
-            JOptionPane.showMessageDialog (
-                this,
-                "Connection failed: " + ex.getMessage(), 
-                "Error message", 
-                JOptionPane.ERROR_MESSAGE
-            );
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Connection failed: " + ex.getMessage(),
+                    "Error message",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void viewStudents() {
-        try (Socket clientSocket = new Socket("localhost", 5000);
-            BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-            PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+        SwingWorker<ArrayList<String[]>, Void> worker = new SwingWorker<>() {
 
-            // Send request
-            out.println("VIEW");
+            @Override
+            protected ArrayList<String[]> doInBackground() throws Exception {
+                ArrayList<String[]> studentRecords = new ArrayList<>();
 
-            // Receive response
-            String response;
-            tableModel.setRowCount(0);
-            
-            while ((response = br.readLine())!= null && !response.equals("END")) {
-                    
-                if (response.equals("No student records found.")) {
+                try (Socket clientSocket = new Socket("localhost", 5000);
+                        BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+                        PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
 
-                    JOptionPane.showMessageDialog (
-                    this,
-                    response, 
-                    "Information message", 
-                    JOptionPane.INFORMATION_MESSAGE
-                    );
+                    // Send request
+                    out.println("VIEW");
 
-                } else if (response.contains("|")) {
+                    // Receive response
+                    String response;
 
-                    String[] parts = response.split("\\|");
-                    tableModel.addRow(parts);
+                    while ((response = br.readLine()) != null && !response.equals("END")) {
+                        if (response.contains("|")) {
+                            String[] parts = response.split("\\|");
+                            studentRecords.add(parts);
+                        }
+                    }
+                } catch (IOException ex) {
+                    ex.printStackTrace();                             
+                } 
+                
+                return studentRecords;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    ArrayList<String[]> studentRecords = get();
+                    tableModel.setRowCount(0);
+
+                    for (String[] record : studentRecords) {
+                        tableModel.addRow(record);
+                    }
+
+                    if (studentRecords.isEmpty()) {
+                        JOptionPane.showMessageDialog(
+                                StudentClientGUI.this, 
+                                "No student records found!",
+                                "Message", 
+                                JOptionPane.INFORMATION_MESSAGE);
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
                 }
             }
-        } catch(IOException ex) {
-            JOptionPane.showMessageDialog (
-                this,
-                "Connection failed: " + ex.getMessage(), 
-                "Error message", 
-                JOptionPane.ERROR_MESSAGE
-            );
-        }
+        
+            /* 
+            try (Socket clientSocket = new Socket("localhost", 5000);
+                    BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+                    PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+
+                // Send request
+                out.println("VIEW");
+
+                // Receive response
+                String response;
+                tableModel.setRowCount(0);
+
+                while ((response = br.readLine()) != null && !response.equals("END")) {
+
+                    if (response.equals("No student records found.")) {
+
+                        JOptionPane.showMessageDialog(
+                                this,
+                                response,
+                                "Information message",
+                                JOptionPane.INFORMATION_MESSAGE);
+
+                    } else if (response.contains("|")) {
+
+                        String[] parts = response.split("\\|");
+                        tableModel.addRow(parts);
+                    }
+                }
+            } catch (IOException ex) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Connection failed: " + ex.getMessage(),
+                        "Error message",
+                        JOptionPane.ERROR_MESSAGE);
+            }*/
+        };
+        worker.execute();
     }
 
     private void deleteStudent() {
-        if(idField.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog (
+        if (idField.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(
                     this,
-                    "Enter a valid ID", 
-                    "Error message", 
-                    JOptionPane.ERROR_MESSAGE
-            );
+                    "Enter a valid ID",
+                    "Error message",
+                    JOptionPane.ERROR_MESSAGE);
             return;
         }
 
         try (Socket clientSocket = new Socket("localhost", 5000);
-            BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-            PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
-                
+                BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+                PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+
             // Send request
-                String request = idField.getText().trim();
-                out.println("DELETE" + "|" + request);
+            String request = idField.getText().trim();
+            out.println("DELETE" + "|" + request);
 
             // Receive response
-                String response;
-                boolean isDeleted = false;
+            String response;
+            boolean isDeleted = false;
 
-                while((response = br.readLine()) != null && !response.equals("END")) {
+            while ((response = br.readLine()) != null && !response.equals("END")) {
 
-                    if(response.equals("Student not found!")) {
+                if (response.equals("Student not found!")) {
 
-                        JOptionPane.showMessageDialog (
-                        this,
-                        response, 
-                        "Error", 
-                        JOptionPane.ERROR_MESSAGE
-                        );
+                    JOptionPane.showMessageDialog(
+                            this,
+                            response,
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE);
 
-                    } else if (response.equals("Student removed!")) {
-                        isDeleted = true;
-                    }
+                } else if (response.equals("Student removed!")) {
+                    isDeleted = true;
                 }
+            }
 
-                if (isDeleted) {
-                    JOptionPane.showMessageDialog (
+            if (isDeleted) {
+                JOptionPane.showMessageDialog(
                         this,
-                        "Student removed!", 
-                        "Information message", 
-                        JOptionPane.INFORMATION_MESSAGE
-                    );
+                        "Student removed!",
+                        "Information message",
+                        JOptionPane.INFORMATION_MESSAGE);
 
-                    viewStudents();
-                    clearFields();
-                }
+                viewStudents();
+                clearFields();
+            }
 
-        } catch(IOException ex) {
-            JOptionPane.showMessageDialog (
-                this,
-                "Connection failed: " + ex.getMessage(), 
-                "Error message", 
-                JOptionPane.ERROR_MESSAGE
-            );
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Connection failed: " + ex.getMessage(),
+                    "Error message",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void updateStudent() {
-        if(idField.getText().trim().isEmpty() || 
-            firstNameField.getText().trim().isEmpty() ||
-            lastNameField.getText().trim().isEmpty() ||
-            majorField.getText().trim().isEmpty() ||
-            gpaField.getText().trim().isEmpty()) {
+        if (idField.getText().trim().isEmpty() ||
+                firstNameField.getText().trim().isEmpty() ||
+                lastNameField.getText().trim().isEmpty() ||
+                majorField.getText().trim().isEmpty() ||
+                gpaField.getText().trim().isEmpty()) {
 
-                JOptionPane.showMessageDialog (
+            JOptionPane.showMessageDialog(
                     this,
-                    "All field must be filled.", 
-                    "Error message", 
-                    JOptionPane.ERROR_MESSAGE
-                );
+                    "All field must be filled.",
+                    "Error message",
+                    JOptionPane.ERROR_MESSAGE);
 
             return;
         }
 
         try (Socket clientSocket = new Socket("localhost", 5000);
-            BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-            PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
-                
+                BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+                PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+
             // Send request
-            String request = String.join("|", idField.getText().trim(), firstNameField.getText().trim(), lastNameField.getText().trim(), majorField.getText().trim(), gpaField.getText().trim());
+            String request = String.join("|", idField.getText().trim(), firstNameField.getText().trim(),
+                    lastNameField.getText().trim(), majorField.getText().trim(), gpaField.getText().trim());
             out.println("UPDATE" + "|" + request);
 
             // Receive response
             String response;
             boolean isUpdated = false;
 
-            while((response = br.readLine()) != null && !response.equals("END")) {
-                    
+            while ((response = br.readLine()) != null && !response.equals("END")) {
+
                 if (response.equals("Student not found!")) {
-                    JOptionPane.showMessageDialog (
-                        this,
-                        "Student not found!", 
-                        "Error message", 
-                        JOptionPane.ERROR_MESSAGE
-                    );
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Student not found!",
+                            "Error message",
+                            JOptionPane.ERROR_MESSAGE);
 
                 } else if (response.equals("Student successfully updated!")) {
                     isUpdated = true;
                 } else {
                     JOptionPane.showMessageDialog(
-                        this,
-                        response,
-                        "Error",
-                        JOptionPane.ERROR_MESSAGE
-                    );
+                            this,
+                            response,
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE);
                 }
             }
-            if(isUpdated) {
-                JOptionPane.showMessageDialog (
-                    this,
-                    "Student successfully updated!", 
-                    "Information message", 
-                    JOptionPane.INFORMATION_MESSAGE
-                );
+            if (isUpdated) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Student successfully updated!",
+                        "Information message",
+                        JOptionPane.INFORMATION_MESSAGE);
                 viewStudents();
-                clearFields(); 
+                clearFields();
             }
 
-        } catch(IOException ex) {
-            JOptionPane.showMessageDialog (
-                this,
-                "Connection failed: " + ex.getMessage(), 
-                "Error message", 
-                JOptionPane.ERROR_MESSAGE
-            );
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Connection failed: " + ex.getMessage(),
+                    "Error message",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
-
 
     @Override
     public void actionPerformed(ActionEvent e) {
@@ -477,7 +510,7 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         if (e.getSource() == clearButton) {
             clearFields();
         }
-        
+
         // Add button
         if (e.getSource() == addButton) {
             addStudent();
@@ -493,7 +526,7 @@ public class StudentClientGUI extends JFrame implements ActionListener {
             viewStudents();
         }
 
-        // Delete button 
+        // Delete button
         if (e.getSource() == deleteButton) {
             deleteStudent();
         }
@@ -502,7 +535,7 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         if (e.getSource() == updateButton) {
             updateStudent();
         }
-        
+
     }
 
     // ==== Main method ====

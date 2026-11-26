@@ -1,0 +1,49 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "StudentClientGUI",
+            "request": "launch",
+            "mainClass": "client.StudentClientGUI",
+            "projectName": "Client-Server student management application_386f2d7"
+        },
+        {
+            "type": "java",
+            "name": "StudentClient",
+            "request": "launch",
+            "mainClass": "client.StudentClient",
+            "projectName": "Client-Server student management application_386f2d7"
+        },
+        {
+            "type": "java",
+            "name": "StudentServer",
+            "request": "launch",
+            "mainClass": "server.StudentServer",
+            "projectName": "Client-Server student management application_386f2d7"
+        },
+        {
+            "type": "java",
+            "name": "test",
+            "request": "launch",
+            "mainClass": "repository.test",
+            "projectName": "Client-Server student management application_386f2d7"
+        },
+        {
+            "type": "java",
+            "name": "Current File",
+            "request": "launch",
+            "mainClass": "${file}"
+        },
+        {
+            "type": "java",
+            "name": "StudentRepository",
+            "request": "launch",
+            "mainClass": "repository.StudentRepository",
+            "projectName": "Client-Server student management application_386f2d7"
+        }
+    ]
+}
