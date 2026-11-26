@@ -201,36 +201,35 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         String major = majorField.getText().trim();
         String gpa = gpaField.getText().trim();
 
-        SwingWorker<String, Void> worker = new SwingWorker<String,Void>() {
-            
+        SwingWorker<String, Void> worker = new SwingWorker<String, Void>() {
+
             @Override
             protected String doInBackground() throws Exception {
                 String response = null;
                 String line;
-                
+
                 try (Socket clientSocket = new Socket("localhost", 5000);
                         BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
                         PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
-        
+
                     // Send request
                     String request = String.join("|", "ADD", firstName, lastName, studentId, major, gpa);
-        
+
                     out.println(request);
-                    
+
                     // Receive response
                     while ((line = br.readLine()) != null && !line.equals("END")) {
                         response = line;
-                        System.out.println("Server response: " + response);
-                    } 
+                    }
                 }
                 return response;
             }
 
             @Override
-            protected void done(){
+            protected void done() {
                 try {
                     String response = get();
-                    if("Student successfully added!".equals(response)){
+                    if ("Student successfully added!".equals(response)) {
                         JOptionPane.showMessageDialog(
                                 StudentClientGUI.this,
                                 response,
@@ -270,7 +269,6 @@ public class StudentClientGUI extends JFrame implements ActionListener {
     }
 
     private void searchStudent() {
-
         // ID validation
         if (idField.getText().trim().isEmpty()) {
             JOptionPane.showMessageDialog(
@@ -372,10 +370,7 @@ public class StudentClientGUI extends JFrame implements ActionListener {
                             studentRecords.add(parts);
                         }
                     }
-                } catch (IOException ex) {
-                    ex.printStackTrace();
                 }
-
                 return studentRecords;
             }
 
@@ -428,51 +423,72 @@ public class StudentClientGUI extends JFrame implements ActionListener {
             return;
         }
 
-        try (Socket clientSocket = new Socket("localhost", 5000);
-                BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-                PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+        SwingWorker<String, Void> worker = new SwingWorker<String,Void>() {
 
-            // Send request
-            String request = idField.getText().trim();
-            out.println("DELETE" + "|" + request);
+            @Override
+            protected String doInBackground() throws Exception {
+                String response = null;
+                String line;
 
-            // Receive response
-            String response;
-            boolean isDeleted = false;
+                try (Socket clientSocket = new Socket("localhost", 5000);
+                        BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+                        PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
 
-            while ((response = br.readLine()) != null && !response.equals("END")) {
+                    // Send request
+                    String request = idField.getText().trim();
+                    out.println("DELETE" + "|" + request);
 
-                if (response.equals("Student not found!")) {
+                    // Receive response
+                    while ((line = br.readLine()) != null && !line.equals("END")) {
+                        response = line;
+                    }
+                }
+                return response;
+            }
 
+            @Override
+            protected void done() {
+                try {
+                    String response = get();
+    
+                    if (response.equals("Student not found!")) {
+    
+                        JOptionPane.showMessageDialog(
+                                StudentClientGUI.this,
+                                response,
+                                "Error",
+                                JOptionPane.ERROR_MESSAGE);
+                    } else if(response.equals("Student removed!")) {
+                            
+                        JOptionPane.showMessageDialog(
+                                StudentClientGUI.this,
+                                response,
+                                "Information message",
+                                JOptionPane.INFORMATION_MESSAGE);
+
+                        viewStudents();
+                        clearFields();
+                    }
+
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+    
                     JOptionPane.showMessageDialog(
-                            this,
-                            response,
+                            StudentClientGUI.this,
+                            "View operation interrupted.",
                             "Error",
                             JOptionPane.ERROR_MESSAGE);
-
-                } else if (response.equals("Student removed!")) {
-                    isDeleted = true;
+    
+                } catch (ExecutionException ex) {
+                    JOptionPane.showMessageDialog(
+                            StudentClientGUI.this,
+                            "Connection failed: " + ex.getCause().getMessage(),
+                            "Error message",
+                            JOptionPane.ERROR_MESSAGE);
                 }
             }
-
-            if (isDeleted) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Student removed!",
-                        "Information message",
-                        JOptionPane.INFORMATION_MESSAGE);
-
-                viewStudents();
-                clearFields();
-            }
-
-        } catch (IOException ex) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Connection failed: " + ex.getMessage(),
-                    "Error message",
-                    JOptionPane.ERROR_MESSAGE);
-        }
+        };
+        worker.execute();
     }
 
     private void updateStudent() {
