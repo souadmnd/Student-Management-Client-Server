@@ -201,43 +201,72 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         String major = majorField.getText().trim();
         String gpa = gpaField.getText().trim();
 
-        try (Socket clientSocket = new Socket("localhost", 5000);
-                BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-                PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
-
-            // Send request
-            String request = String.join("|", "ADD", firstName, lastName, studentId, major, gpa);
-
-            out.println(request);
-
-            // Receive response
-            String response;
-            boolean isSuccessful = false;
-
-            while ((response = br.readLine()) != null && !response.equals("END")) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        response,
-                        "Information message",
-                        JOptionPane.INFORMATION_MESSAGE);
-
-                if (response.equals("Student successfully added!")) {
-                    isSuccessful = true;
+        SwingWorker<String, Void> worker = new SwingWorker<String,Void>() {
+            
+            @Override
+            protected String doInBackground() throws Exception {
+                String response = null;
+                String line;
+                
+                try (Socket clientSocket = new Socket("localhost", 5000);
+                        BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+                        PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+        
+                    // Send request
+                    String request = String.join("|", "ADD", firstName, lastName, studentId, major, gpa);
+        
+                    out.println(request);
+                    
+                    // Receive response
+                    while ((line = br.readLine()) != null && !line.equals("END")) {
+                        response = line;
+                        System.out.println("Server response: " + response);
+                    } 
                 }
+                return response;
             }
 
-            if (isSuccessful) {
-                clearFields();
-            }
+            @Override
+            protected void done(){
+                try {
+                    String response = get();
+                    if("Student successfully added!".equals(response)){
+                        JOptionPane.showMessageDialog(
+                                StudentClientGUI.this,
+                                response,
+                                "Information message",
+                                JOptionPane.INFORMATION_MESSAGE);
 
-        } catch (IOException ex) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Connection failed: " + ex.getMessage(),
-                    "Error message",
-                    JOptionPane.ERROR_MESSAGE);
-        }
+                        clearFields();
+
+                    } else {
+                        JOptionPane.showMessageDialog(
+                                StudentClientGUI.this,
+                                response,
+                                "Error message",
+                                JOptionPane.ERROR_MESSAGE);
+                    }
+
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+
+                    JOptionPane.showMessageDialog(
+                            StudentClientGUI.this,
+                            "Add operation interrupted.",
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE);
+
+                } catch (ExecutionException ex) {
+                    JOptionPane.showMessageDialog(
+                            StudentClientGUI.this,
+                            "Connection failed: " + ex.getCause().getMessage(),
+                            "Error message",
+                            JOptionPane.ERROR_MESSAGE);
+                }
+
+            }
+        };
+        worker.execute();
     }
 
     private void searchStudent() {
@@ -367,12 +396,13 @@ public class StudentClientGUI extends JFrame implements ActionListener {
                                 "Message",
                                 JOptionPane.INFORMATION_MESSAGE);
                     }
+
                 } catch (InterruptedException ex) {
                     Thread.currentThread().interrupt();
 
                     JOptionPane.showMessageDialog(
                             StudentClientGUI.this,
-                            "Search operation interrupted.",
+                            "View operation interrupted.",
                             "Error",
                             JOptionPane.ERROR_MESSAGE);
 
