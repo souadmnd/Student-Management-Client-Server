@@ -12,6 +12,7 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.util.concurrent.ExecutionException;
 
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -240,6 +241,8 @@ public class StudentClientGUI extends JFrame implements ActionListener {
     }
 
     private void searchStudent() {
+
+        // ID validation
         if (idField.getText().trim().isEmpty()) {
             JOptionPane.showMessageDialog(
                     this,
@@ -249,43 +252,72 @@ public class StudentClientGUI extends JFrame implements ActionListener {
             return;
         }
 
-        try (Socket clientSocket = new Socket("localhost", 5000);
-                BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-                PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+        SwingWorker<ArrayList<String[]>, Void> worker = new SwingWorker<ArrayList<String[]>, Void>() {
 
-            // Send request
-            String studentId = idField.getText().trim();
+            @Override
+            protected ArrayList<String[]> doInBackground() throws Exception {
 
-            out.println("SEARCH" + "|" + studentId);
+                ArrayList<String[]> searchResult = new ArrayList<>();
 
-            // Receive response
-            String response;
-            tableModel.setRowCount(0);
+                try (Socket clientSocket = new Socket("localhost", 5000);
+                        BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+                        PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
 
-            while ((response = br.readLine()) != null && !response.equals("END")) {
+                    // Send request
+                    String studentId = idField.getText().trim();
+                    out.println("SEARCH|" + studentId);
 
-                if (response.equals("Student not found!")) {
+                    // Receive response
+                    String response;
+
+                    while ((response = br.readLine()) != null && !response.equals("END")) {
+                        if (response.contains("|")) {
+                            String[] parts = response.split("\\|");
+                            searchResult.add(parts);
+                        }
+                    }
+                }
+
+                return searchResult;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    ArrayList<String[]> searchResult = get();
+
+                    tableModel.setRowCount(0);
+
+                    if (searchResult.isEmpty()) {
+                        JOptionPane.showMessageDialog(
+                                StudentClientGUI.this,
+                                "Student not found!",
+                                "Information message",
+                                JOptionPane.INFORMATION_MESSAGE);
+                    } else {
+                        tableModel.addRow(searchResult.get(0));
+                    }
+
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
 
                     JOptionPane.showMessageDialog(
-                            this,
-                            response,
+                            StudentClientGUI.this,
+                            "Search operation interrupted.",
                             "Error",
                             JOptionPane.ERROR_MESSAGE);
 
-                } else if (response.contains("|")) {
-
-                    String[] parts = response.split("\\|");
-                    tableModel.addRow(parts);
+                } catch (ExecutionException ex) {
+                    JOptionPane.showMessageDialog(
+                            StudentClientGUI.this,
+                            "Connection failed: " + ex.getCause().getMessage(),
+                            "Error message",
+                            JOptionPane.ERROR_MESSAGE);
                 }
             }
+        };
 
-        } catch (IOException ex) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Connection failed: " + ex.getMessage(),
-                    "Error message",
-                    JOptionPane.ERROR_MESSAGE);
-        }
+        worker.execute();
     }
 
     private void viewStudents() {
@@ -312,9 +344,9 @@ public class StudentClientGUI extends JFrame implements ActionListener {
                         }
                     }
                 } catch (IOException ex) {
-                    ex.printStackTrace();                             
-                } 
-                
+                    ex.printStackTrace();
+                }
+
                 return studentRecords;
             }
 
@@ -330,51 +362,28 @@ public class StudentClientGUI extends JFrame implements ActionListener {
 
                     if (studentRecords.isEmpty()) {
                         JOptionPane.showMessageDialog(
-                                StudentClientGUI.this, 
+                                StudentClientGUI.this,
                                 "No student records found!",
-                                "Message", 
+                                "Message",
                                 JOptionPane.INFORMATION_MESSAGE);
                     }
-                } catch (Exception e) {
-                    e.printStackTrace();
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+
+                    JOptionPane.showMessageDialog(
+                            StudentClientGUI.this,
+                            "Search operation interrupted.",
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE);
+
+                } catch (ExecutionException ex) {
+                    JOptionPane.showMessageDialog(
+                            StudentClientGUI.this,
+                            "Connection failed: " + ex.getCause().getMessage(),
+                            "Error message",
+                            JOptionPane.ERROR_MESSAGE);
                 }
             }
-        
-            /* 
-            try (Socket clientSocket = new Socket("localhost", 5000);
-                    BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-                    PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
-
-                // Send request
-                out.println("VIEW");
-
-                // Receive response
-                String response;
-                tableModel.setRowCount(0);
-
-                while ((response = br.readLine()) != null && !response.equals("END")) {
-
-                    if (response.equals("No student records found.")) {
-
-                        JOptionPane.showMessageDialog(
-                                this,
-                                response,
-                                "Information message",
-                                JOptionPane.INFORMATION_MESSAGE);
-
-                    } else if (response.contains("|")) {
-
-                        String[] parts = response.split("\\|");
-                        tableModel.addRow(parts);
-                    }
-                }
-            } catch (IOException ex) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Connection failed: " + ex.getMessage(),
-                        "Error message",
-                        JOptionPane.ERROR_MESSAGE);
-            }*/
         };
         worker.execute();
     }
