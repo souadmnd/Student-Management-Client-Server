@@ -76,8 +76,6 @@ Client-Server student management application/
 │       ├── ClientHandler.java
 │       └── StudentServer.java
 │
-├── .vscode/
-│   └── launch.json
 │
 ├── .gitignore
 └── README.md
