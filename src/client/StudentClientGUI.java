@@ -14,7 +14,6 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.concurrent.ExecutionException;
 
-import javax.print.DocFlavor.STRING;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -274,7 +273,7 @@ public class StudentClientGUI extends JFrame implements ActionListener {
             protected ArrayList<String[]> doInBackground() throws Exception {
                 ArrayList<String[]> searchResult = new ArrayList<>();
 
-                String request = "SEARCH" + "|" + idStudent ;        
+                String request = "SEARCH" + "|" + idStudent;
                 String response = sendRequest(request);
 
                 if (response != null && response.contains("|")) {
@@ -283,7 +282,7 @@ public class StudentClientGUI extends JFrame implements ActionListener {
                 }
                 return searchResult;
             }
-            
+
             @Override
             protected void done() {
                 try {
@@ -450,26 +449,26 @@ public class StudentClientGUI extends JFrame implements ActionListener {
                 lastName.isEmpty() ||
                 major.isEmpty() ||
                 gpa.isEmpty()) {
-                    
-                    JOptionPane.showMessageDialog(
-                            this,
-                            "All field must be filled.",
-                            "Error message",
-                            JOptionPane.ERROR_MESSAGE);
-        
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "All field must be filled.",
+                    "Error message",
+                    JOptionPane.ERROR_MESSAGE);
+
             return;
         }
 
-        SwingWorker<String, Void> worker = new SwingWorker<String,Void>() {
-            
+        SwingWorker<String, Void> worker = new SwingWorker<String, Void>() {
+
             @Override
             protected String doInBackground() throws Exception {
                 String request = "UPDATE" + "|" + String.join("|", studentId, firstName, lastName, major, gpa);
                 String response = sendRequest(request);
 
                 return response;
-            } 
-            
+            }
+
             @Override
             protected void done() {
                 try {
@@ -481,7 +480,7 @@ public class StudentClientGUI extends JFrame implements ActionListener {
                                 "Student not found!",
                                 "Error message",
                                 JOptionPane.ERROR_MESSAGE);
-            
+
                     } else if ("Student successfully updated!".equals(response)) {
                         JOptionPane.showMessageDialog(
                                 StudentClientGUI.this,
@@ -513,7 +512,7 @@ public class StudentClientGUI extends JFrame implements ActionListener {
                             "Error message",
                             JOptionPane.ERROR_MESSAGE);
                 }
-            }    
+            }
         };
         worker.execute();
     }
@@ -526,7 +525,7 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         try (Socket clientSocket = new Socket("localhost", 5000);
                 BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
                 PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
-            
+
             // Send request
             out.println(request);
 
@@ -546,7 +545,7 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         try (Socket clientSocket = new Socket("localhost", 5000);
                 BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
                 PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
-            
+
             // Send request
             out.println(request);
 
@@ -560,7 +559,6 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         }
         return studentRecords;
     }
-
 
     @Override
     public void actionPerformed(ActionEvent e) {
