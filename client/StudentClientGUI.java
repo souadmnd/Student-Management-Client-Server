@@ -14,6 +14,7 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.concurrent.ExecutionException;
 
+import javax.print.DocFlavor.STRING;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -205,23 +206,9 @@ public class StudentClientGUI extends JFrame implements ActionListener {
 
             @Override
             protected String doInBackground() throws Exception {
-                String response = null;
-                String line;
+                String request = String.join("|", "ADD", firstName, lastName, studentId, major, gpa);
+                String response = sendRequest(request);
 
-                try (Socket clientSocket = new Socket("localhost", 5000);
-                        BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-                        PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
-
-                    // Send request
-                    String request = String.join("|", "ADD", firstName, lastName, studentId, major, gpa);
-
-                    out.println(request);
-
-                    // Receive response
-                    while ((line = br.readLine()) != null && !line.equals("END")) {
-                        response = line;
-                    }
-                }
                 return response;
             }
 
@@ -269,8 +256,10 @@ public class StudentClientGUI extends JFrame implements ActionListener {
     }
 
     private void searchStudent() {
+        String idStudent = idField.getText().trim();
+
         // ID validation
-        if (idField.getText().trim().isEmpty()) {
+        if (idStudent.isEmpty()) {
             JOptionPane.showMessageDialog(
                     this,
                     "Enter a valid ID",
@@ -283,31 +272,18 @@ public class StudentClientGUI extends JFrame implements ActionListener {
 
             @Override
             protected ArrayList<String[]> doInBackground() throws Exception {
-
                 ArrayList<String[]> searchResult = new ArrayList<>();
 
-                try (Socket clientSocket = new Socket("localhost", 5000);
-                        BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-                        PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+                String request = "SEARCH" + "|" + idStudent ;        
+                String response = sendRequest(request);
 
-                    // Send request
-                    String studentId = idField.getText().trim();
-                    out.println("SEARCH|" + studentId);
-
-                    // Receive response
-                    String response;
-
-                    while ((response = br.readLine()) != null && !response.equals("END")) {
-                        if (response.contains("|")) {
-                            String[] parts = response.split("\\|");
-                            searchResult.add(parts);
-                        }
-                    }
+                if (response != null && response.contains("|")) {
+                    String[] parts = response.split("\\|");
+                    searchResult.add(parts);
                 }
-
                 return searchResult;
             }
-
+            
             @Override
             protected void done() {
                 try {
@@ -352,26 +328,8 @@ public class StudentClientGUI extends JFrame implements ActionListener {
 
             @Override
             protected ArrayList<String[]> doInBackground() throws Exception {
-                ArrayList<String[]> studentRecords = new ArrayList<>();
-
-                try (Socket clientSocket = new Socket("localhost", 5000);
-                        BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-                        PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
-
-                    // Send request
-                    out.println("VIEW");
-
-                    // Receive response
-                    String response;
-
-                    while ((response = br.readLine()) != null && !response.equals("END")) {
-                        if (response.contains("|")) {
-                            String[] parts = response.split("\\|");
-                            studentRecords.add(parts);
-                        }
-                    }
-                }
-                return studentRecords;
+                String request = "VIEW";
+                return sendRequestForRecords(request);
             }
 
             @Override
@@ -414,7 +372,9 @@ public class StudentClientGUI extends JFrame implements ActionListener {
     }
 
     private void deleteStudent() {
-        if (idField.getText().trim().isEmpty()) {
+        String studentId = idField.getText().trim();
+
+        if (studentId.isEmpty()) {
             JOptionPane.showMessageDialog(
                     this,
                     "Enter a valid ID",
@@ -427,22 +387,9 @@ public class StudentClientGUI extends JFrame implements ActionListener {
 
             @Override
             protected String doInBackground() throws Exception {
-                String response = null;
-                String line;
+                String request = "DELETE" + "|" + studentId;
+                String response = sendRequest(request);
 
-                try (Socket clientSocket = new Socket("localhost", 5000);
-                        BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-                        PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
-
-                    // Send request
-                    String studentId = idField.getText().trim();
-                    out.println("DELETE" + "|" + studentId);
-
-                    // Receive response
-                    while ((line = br.readLine()) != null && !line.equals("END")) {
-                        response = line;
-                    }
-                }
                 return response;
             }
 
@@ -517,22 +464,9 @@ public class StudentClientGUI extends JFrame implements ActionListener {
             
             @Override
             protected String doInBackground() throws Exception {
-                String response = null;
-                String line;
+                String request = "UPDATE" + "|" + String.join("|", studentId, firstName, lastName, major, gpa);
+                String response = sendRequest(request);
 
-                try (Socket clientSocket = new Socket("localhost", 5000);
-                        BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-                        PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
-                    
-                    // Send request
-                    String request = String.join("|", studentId, firstName, lastName, major, gpa);
-                    out.println("UPDATE" + "|" + request);
-
-                    // Receive response
-                    while ((line = br.readLine()) != null && !line.equals("END")) {
-                        response = line;
-                    }
-                }
                 return response;
             } 
             
@@ -583,6 +517,50 @@ public class StudentClientGUI extends JFrame implements ActionListener {
         };
         worker.execute();
     }
+
+    // Server communication methods
+    private String sendRequest(String request) throws IOException {
+        String response = null;
+        String line;
+
+        try (Socket clientSocket = new Socket("localhost", 5000);
+                BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+                PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+            
+            // Send request
+            out.println(request);
+
+            // Receive response
+            while ((line = br.readLine()) != null && !line.equals("END")) {
+                response = line;
+            }
+        }
+        return response;
+    }
+
+    private ArrayList<String[]> sendRequestForRecords(String request) throws IOException {
+        String response = null;
+
+        ArrayList<String[]> studentRecords = new ArrayList<>();
+
+        try (Socket clientSocket = new Socket("localhost", 5000);
+                BufferedReader br = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+                PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
+            
+            // Send request
+            out.println(request);
+
+            // Receive response
+            while ((response = br.readLine()) != null && !response.equals("END")) {
+                if (response != null && response.contains("|")) {
+                    String[] parts = response.split("\\|");
+                    studentRecords.add(parts);
+                }
+            }
+        }
+        return studentRecords;
+    }
+
 
     @Override
     public void actionPerformed(ActionEvent e) {
